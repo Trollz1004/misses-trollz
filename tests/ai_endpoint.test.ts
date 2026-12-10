@@ -11,7 +11,7 @@ test('only http(s) on localhost, 127.0.0.1 or [::1] is accepted', () => {
   for (const ok of ['http://localhost:11434/api/generate', 'http://127.0.0.1:11434/api/generate', 'https://localhost/x', 'http://[::1]:11434/api/generate', undefined, '']) {
     assert.ok(loopbackEndpoint(ok as string), `should accept ${ok}`);
   }
-  for (const bad of ['http://example.com/api/generate', 'http://192.168.0.8:11434/api/generate', 'http://localhost.evil.com/x', 'ftp://localhost/x', 'file:///etc/passwd', 'http://user:pw@localhost/x', 'not a url']) {
+  for (const bad of ['http://example.com/api/generate', 'http://10.0.0.8:11434/api/generate', 'http://localhost.evil.com/x', 'ftp://localhost/x', 'file:///etc/passwd', 'http://user:pw@localhost/x', 'not a url']) {
     assert.equal(loopbackEndpoint(bad), null, `should refuse ${bad}`);
   }
 });
