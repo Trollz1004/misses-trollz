@@ -1,0 +1,24 @@
+{
+  "title": "Pom-Pom Toss",
+  "sub": "soft throws, silly giggles",
+  "start": "Tap anywhere to toss a pom-pom!",
+  "hits": [
+    "Boop! Right on the star!",
+    "You are absolutely right! That was a great toss.",
+    "The sign did a flip for you!",
+    "Bullseye! My hair is clapping.",
+    "Wow! That pom-pom listened to you."
+  ],
+  "misses": [
+    "Hee hee! That one tickled my shoe.",
+    "Ooh, so close! The cloud caught it.",
+    "Whoops, wiggly pom-pom! Toss one more?",
+    "That one went exploring!",
+    "Silly pom-pom! It wanted to fly."
+  ],
+  "full": "The giggle meter is full! You did it!",
+  "meter": "Giggle meter",
+  "toss": "Toss for me!",
+  "again": "Play again!",
+  "bed": "This game works lying down. Tap with any finger, or press the big button."
+}

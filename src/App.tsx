@@ -6,7 +6,11 @@ import { CaregiverSettings, FormattedReply, LookEntry, PresentationEntry, Rotati
 import { LOOKS, PRESENTATIONS, getLookById, getPresentationById } from './utils/banks';
 import { cleanOldRotationRecords } from './utils/rotation';
 import { requestAILine, getScriptedReply } from './utils/aiClient';
+import { warmVoices } from './pupclaw/voice';
 import { playCartSound, playGentleChime, playPopSound, speakText, stopSpeaking } from './utils/audio';
+import { PomPomToss } from './components/PomPomToss';
+import { AvatarView } from './components/AvatarView';
+import { CAREGIVER_LINE } from './constants/safety';
 import { KidScreen } from './components/KidScreen';
 import { CaregiverModal } from './components/CaregiverModal';
 import { CreditsModal } from './components/CreditsModal';
@@ -67,13 +71,19 @@ export default function App() {
     return [];
   });
 
+  // Some browsers only list their voices after the first ask.
+  useEffect(warmVoices, []);
+
   // Current presentation and active look
   const presentation: PresentationEntry = getPresentationById(settings.presentationId);
-  const [currentLook, setCurrentLook] = useState<LookEntry>(() => LOOKS[0]);
+  const [currentLook, setCurrentLook] = useState<LookEntry>(() => getLookById('look-006') ?? LOOKS[0]);
   const [activeReply, setActiveReply] = useState<FormattedReply | null>(null);
 
   // Animation & gag triggers
   const [isDriftCartActive, setIsDriftCartActive] = useState(false);
+
+  // Pom-Pom Toss is open instead of the main screen
+  const [isTossOpen, setIsTossOpen] = useState(false);
 
   // Modals
   const [isCaregiverOpen, setIsCaregiverOpen] = useState(false);
@@ -171,7 +181,38 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-amber-50 font-sans">
+      {isTossOpen ? (
+        <>
+          <PomPomToss
+            helpLine={CAREGIVER_LINE}
+            calm={settings.calmMotion}
+            paused={isGrownUpNeededOpen}
+            onBack={() => {
+              stopSpeaking();
+              setIsTossOpen(false);
+            }}
+            onToss={() => settings.soundEnabled && playPopSound()}
+            onLine={(t) => settings.soundEnabled && speakText(`${t} ${CAREGIVER_LINE}`)}
+          >
+            <AvatarView bare currentLook={currentLook} presentation={presentation} settings={settings} />
+          </PomPomToss>
+          <div className="fixed inset-x-0 bottom-0 z-40 px-4 pt-4 pb-3 bg-gradient-to-t from-amber-50 from-70% to-transparent">
+            <button
+              type="button"
+              onClick={handleGrownUpNeeded}
+              className="w-full max-w-2xl mx-auto py-3 px-4 rounded-3xl bg-gradient-to-b from-rose-500 to-rose-600 text-white font-black text-lg shadow-lg border-b-4 border-rose-800 flex items-center justify-center gap-2.5 focus:outline-none focus:ring-4 focus:ring-rose-300"
+              aria-label="Grown-up needed: stop the game and call for help"
+            >
+              Grown-up needed
+            </button>
+          </div>
+        </>
+      ) : (
       <KidScreen
+        onToss={() => {
+          stopSpeaking();
+          setIsTossOpen(true);
+        }}
         presentation={presentation}
         currentLook={currentLook}
         activeReply={activeReply}
@@ -185,8 +226,15 @@ export default function App() {
         onOpenCaregiver={() => setIsCaregiverOpen(true)}
         onSpeakCurrentLine={handleSpeakCurrent}
       />
+      )}
 
-      <KidTrustLine />
+      {!isTossOpen && (
+        <>
+          <KidTrustLine />
+          {/* Room for the fixed Grown-up needed bar, so it never covers the safety link. */}
+          <div className="h-24" aria-hidden="true" />
+        </>
+      )}
 
       {/* Caregiver Settings Modal */}
       <CaregiverModal

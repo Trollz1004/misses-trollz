@@ -19,19 +19,12 @@ interface AvatarViewProps {
   settings: CaregiverSettings;
   isDriftCartActive?: boolean;
   onSlotChange?: (slotIndex: number) => void;
+  /** Just her, with no sky or frame, for a game that draws its own scene. */
+  bare?: boolean;
 }
 
 /** One outline colour for every shape, so she reads as one drawn character. */
 const OUTLINE = '#3f2a3d';
-/** Big soft curly hair: overlapping puffs above the head. */
-const PUFF: ReadonlyArray<readonly [number, number, number]> = [
-  [120, 34, 30], [92, 50, 24], [148, 50, 24], [100, 26, 20], [140, 26, 20], [120, 14, 18], [80, 70, 16], [160, 70, 16],
-];
-/** look-001: hair shot straight up, drawn as a tall stack of soft curls. */
-const TOWER: ReadonlyArray<readonly [number, number, number]> = [
-  [96, 66, 18], [144, 66, 18], [120, 58, 24], [108, 40, 19], [132, 40, 19], [120, 26, 18], [112, 12, 13], [128, 12, 13],
-];
-
 function starPath(cx: number, cy: number, r: number): string {
   const pts: string[] = [];
   for (let i = 0; i < 10; i++) {
@@ -48,6 +41,7 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
   settings,
   isDriftCartActive = false,
   onSlotChange,
+  bare = false,
 }) => {
   const [slotIndex, setSlotIndex] = useState(0);
   const [poofActive, setPoofActive] = useState(false);
@@ -91,11 +85,9 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
   const isMister = presentation.id === 'pres-002';
   const isCrew = presentation.id === 'pres-003';
 
-  // Hair color: Magenta for Misses, Electric Teal for Mister, Sunset Gold for Crew
-  const hairColor = isMister ? '#22d3ee' : isCrew ? '#fbbf24' : '#f472b6';
+  const hairColor = isMister ? '#5b4336' : isCrew ? '#e0a344' : '#a0643f'; // everyday hair colours
   const skinColor = '#ffd7b0'; // warm peach skin
-  const noseColor = '#f9a27a'; // round button nose
-  const eyeColor = isMister ? '#0e7490' : isCrew ? '#92400e' : '#7c3aed';
+    const ribbon = isMister ? '#38bdf8' : isCrew ? '#34d399' : '#f472b6';
 
   // Motion styling based on slot and calm motion
   const isSlow = currentSlot.isSlow;
@@ -134,72 +126,10 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
   const legColor = isRacingHelmet ? '#ef4444' : '#6d5ba8';
   const shoeColor = isRacingHelmet ? '#1f2937' : '#f43f5e';
 
-  return (
-    <div
-      className="relative w-full max-w-xl h-80 sm:h-[26rem] md:h-[30rem] mx-auto flex items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-sky-100 via-indigo-50 to-amber-50 border-4 border-amber-300 shadow-inner"
-      role="img"
-      aria-label={`Cartoon avatar of ${presentation.name}. Current look: ${currentLook.spoken}`}
-    >
-      {/* Background clouds & gentle stars */}
-      <div className="absolute inset-0 pointer-events-none opacity-40">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="15%" cy="20%" r="28" fill="#fff" />
-          <circle cx="20%" cy="18%" r="22" fill="#fff" />
-          <circle cx="85%" cy="25%" r="32" fill="#fff" />
-          <circle cx="80%" cy="22%" r="24" fill="#fff" />
-          <polygon points="50,20 54,30 65,30 57,36 60,46 50,40 40,46 43,36 35,30 46,30" fill="#fde047" opacity="0.6" />
-          <polygon points="340,60 343,68 352,68 345,73 347,81 340,76 333,81 335,73 328,68 337,68" fill="#fde047" opacity="0.6" />
-        </svg>
-      </div>
-
-      {/* Trollz's drift cart drives past in front of her so a small child sees him */}
-      {showDriftCart && (
-        <div
-          className="absolute bottom-6 left-0 right-0 pointer-events-none z-20"
-          style={{ animation: 'driftZoom 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards' }}
-        >
-          <div className="w-max mx-auto">
-            <DriftCart />
-          </div>
-        </div>
-      )}
-
-      {/* Gentle floating confetti (look-009) - strictly <= 1 Hz, no flashing */}
-      {isConfetti && (
-        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-          {[...Array(12)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-3 h-3 rounded-full opacity-80"
-              style={{
-                backgroundColor: ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'][i % 5],
-                top: `${(i * 18) % 80}%`,
-                left: `${(i * 23) % 90}%`,
-                animation: `gentleFloat ${3 + (i % 3)}s ease-in-out infinite alternate`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Genie lamp poof effect (look-004) */}
-      {poofActive && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 animate-ping opacity-75">
-          <div className="w-48 h-48 bg-purple-300 rounded-full blur-xl" />
-        </div>
-      )}
-
-      {/* Avatar Container with Animated Transforms */}
-      <div
-        className="relative z-10 flex flex-col items-center justify-center transition-all duration-700 ease-in-out"
-        style={{
-          transform: `${transformStyle} ${capeSwirl ? 'rotate(360deg) scale(0.95)' : ''}`,
-          transitionDuration: isSlow ? '1400ms' : '800ms',
-        }}
-      >
+  const figure = (
         <svg
-          viewBox="0 0 240 260"
-          className="w-56 h-64 sm:w-72 sm:h-80 md:w-80 md:h-[22rem] drop-shadow-md select-none"
+          viewBox="0 -8 240 264"
+          className="w-auto max-w-full h-[min(16rem,27dvh)] sm:h-[min(20rem,32dvh)] md:h-[min(22rem,34dvh)] drop-shadow-md select-none overflow-visible"
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
@@ -219,21 +149,24 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
             </g>
           )}
 
-          {/* Hair behind the head: big soft curls */}
+          {/* Hair behind the head: pigtails, or a ponytail that pops up (look-001) */}
           {!isElephantHat && !isRacingHelmet && (
-            isStraightHair ? (
-              <g className={calm ? undefined : 'mt-sway'} style={{ transformOrigin: '120px 80px' }}>
-                {TOWER.map(([x, y, r]) => <circle key={`o${x}-${y}`} cx={x} cy={y} r={r + 3} fill={OUTLINE} />)}
-                {TOWER.map(([x, y, r]) => <circle key={`f${x}-${y}`} cx={x} cy={y} r={r} fill={hairColor} />)}
-                <path d="M 110 34 Q 116 20 126 22" stroke="#fff" strokeOpacity="0.55" strokeWidth="4" strokeLinecap="round" fill="none" />
-              </g>
-            ) : (
-              <g className={calm ? undefined : 'mt-sway'} style={{ transformOrigin: '120px 80px' }}>
-                {PUFF.map(([x, y, r]) => <circle key={`o${x}-${y}`} cx={x} cy={y} r={r + 3} fill={OUTLINE} />)}
-                {PUFF.map(([x, y, r]) => <circle key={`f${x}-${y}`} cx={x} cy={y} r={r} fill={hairColor} />)}
-                <path d="M 98 30 Q 112 18 128 24" stroke="#fff" strokeOpacity="0.55" strokeWidth="4" strokeLinecap="round" fill="none" />
-              </g>
-            )
+            <g stroke={OUTLINE} strokeWidth="3" strokeLinejoin="round">
+              {isStraightHair ? (
+                <g className={calm ? undefined : 'mt-sway'} style={{ transformOrigin: '120px 60px' }}>
+                  <path d="M 112 58 Q 92 34 104 14 Q 112 22 116 12 Q 124 2 130 14 Q 138 10 140 22 Q 146 38 128 58 Z" fill={hairColor} />
+                  <path d="M 118 46 Q 112 32 118 22" stroke="#fff" strokeOpacity="0.4" strokeWidth="4" strokeLinecap="round" fill="none" />
+                </g>
+              ) : (
+                !isMister && (
+                  <g className={calm ? undefined : 'mt-sway'} style={{ transformOrigin: '120px 80px' }}>
+                    <path d="M 82 82 Q 54 70 48 96 Q 42 122 58 134 Q 62 122 70 124 Q 82 108 84 92 Z" fill={hairColor} />
+                    <path d="M 158 82 Q 186 70 192 96 Q 198 122 182 134 Q 178 122 170 124 Q 158 108 156 92 Z" fill={hairColor} />
+                  </g>
+                )
+              )}
+              <path d="M 74 104 Q 68 50 120 48 Q 172 50 166 104 Q 162 122 152 126 L 88 126 Q 78 122 74 104 Z" fill={hairColor} />
+            </g>
           )}
 
           {/* Elephant-ear hat (look-003): ears behind the head */}
@@ -305,20 +238,27 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
             </g>
           )}
 
-          {/* Ears */}
-          <g stroke={OUTLINE} strokeWidth="3">
-            <ellipse cx="77" cy="104" rx="9" ry="11" fill={skinColor} />
-            <ellipse cx="163" cy="104" rx="9" ry="11" fill={skinColor} />
+          {/* Small ears */}
+          <g stroke={OUTLINE} strokeWidth="3" fill={skinColor}>
+            <ellipse cx="79" cy="106" rx="6" ry="8" />
+            <ellipse cx="161" cy="106" rx="6" ry="8" />
           </g>
-          <ellipse cx="78" cy="105" rx="4" ry="5.5" fill="#fda4af" />
-          <ellipse cx="162" cy="105" rx="4" ry="5.5" fill="#fda4af" />
 
           {/* Head */}
-          <circle cx="120" cy="100" r="44" fill={skinColor} stroke={OUTLINE} strokeWidth="3" />
+          <ellipse cx="120" cy="101" rx="42" ry="40" fill={skinColor} stroke={OUTLINE} strokeWidth="3" />
 
-          {/* Fringe over the forehead (hair looks only) */}
+          {/* A soft side-swept fringe, and ribbons (hair looks only) */}
           {!isElephantHat && !isRacingHelmet && (
-            <path d="M 88 72 Q 96 56 108 66 Q 114 52 124 64 Q 134 52 142 66 Q 150 58 152 72 Q 140 64 132 70 Q 124 62 116 70 Q 106 62 98 70 Q 92 66 88 72 Z" fill={hairColor} stroke={OUTLINE} strokeWidth="2.5" strokeLinejoin="round" />
+            <g stroke={OUTLINE} strokeWidth="3" strokeLinejoin="round">
+              <path d="M 77 98 Q 76 56 120 54 Q 164 56 163 98 Q 156 80 138 72 Q 118 86 92 82 Q 82 86 77 98 Z" fill={hairColor} />
+              <path d="M 98 66 Q 110 60 124 61" stroke="#fff" strokeOpacity="0.4" strokeWidth="4" strokeLinecap="round" fill="none" />
+              {(isStraightHair ? [[120, 54]] : isMister ? [] : [[78, 84], [162, 84]]).map(([x, y]) => (
+                <g key={x} fill={ribbon} strokeWidth="2.5">
+                  <path d={`M ${x} ${y} l -12 -7 v 14 Z M ${x} ${y} l 12 -7 v 14 Z`} />
+                  <circle cx={x} cy={y} r="4" />
+                </g>
+              ))}
+            </g>
           )}
 
           {/* Elephant-ear hat dome */}
@@ -341,40 +281,23 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
 
           {/* Eyes (hidden behind goggles in the racing look); they blink every few seconds */}
           {!isRacingHelmet && (
-            <g className="mt-blink" style={{ transformOrigin: '120px 97px' }}>
-              <path d="M 92 82 Q 102 76 112 82" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" fill="none" />
-              <path d="M 128 82 Q 138 76 148 82" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" fill="none" />
-              <ellipse cx="102" cy="97" rx="11" ry="13" fill="#fff" stroke={OUTLINE} strokeWidth="2.5" />
-              <ellipse cx="138" cy="97" rx="11" ry="13" fill="#fff" stroke={OUTLINE} strokeWidth="2.5" />
-              <circle cx="103" cy="99" r="9" fill={eyeColor} />
-              <circle cx="139" cy="99" r="9" fill={eyeColor} />
-              <circle cx="103" cy="99" r="5" fill="#1e1b2e" />
-              <circle cx="139" cy="99" r="5" fill="#1e1b2e" />
-              <circle cx="106" cy="95" r="3" fill="#fff" />
-              <circle cx="142" cy="95" r="3" fill="#fff" />
-              <circle cx="100.5" cy="103" r="1.4" fill="#fff" />
-              <circle cx="136.5" cy="103" r="1.4" fill="#fff" />
+            <g className="mt-blink" style={{ transformOrigin: '120px 104px' }}>
+              <ellipse cx="103" cy="104" rx="5" ry="6.5" fill={OUTLINE} />
+              <ellipse cx="137" cy="104" rx="5" ry="6.5" fill={OUTLINE} />
+              <circle cx="104.8" cy="101.5" r="1.9" fill="#fff" />
+              <circle cx="138.8" cy="101.5" r="1.9" fill="#fff" />
             </g>
           )}
 
-          {/* Cheeks, nose, smile */}
-          <ellipse cx="90" cy="116" rx="8" ry="5" fill="#fb7185" opacity="0.45" />
-          <ellipse cx="150" cy="116" rx="8" ry="5" fill="#fb7185" opacity="0.45" />
-          <ellipse cx="120" cy="112" rx="7.5" ry="6" fill={noseColor} stroke={OUTLINE} strokeWidth="2" />
-          <path d="M 103 119 L 137 119 Q 136 141 120 141 Q 104 141 103 119 Z" fill="#9f1239" stroke={OUTLINE} strokeWidth="2.5" strokeLinejoin="round" />
-          <path d="M 106 120 L 134 120 L 133 124 L 107 124 Z" fill="#fff" />
-          <ellipse cx="120" cy="134" rx="9" ry="5" fill="#fb7185" />
+          {/* Rosy cheeks, a dot of a nose, and a gentle closed smile */}
+          <ellipse cx="92" cy="116" rx="7" ry="4.5" fill="#fb7185" opacity="0.4" />
+          <ellipse cx="148" cy="116" rx="7" ry="4.5" fill="#fb7185" opacity="0.4" />
+          <path d="M 118 111 Q 120 113 122 111" fill="none" stroke="#d98a63" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M 109 119 Q 120 130 131 119" fill="none" stroke={OUTLINE} strokeWidth="3" strokeLinecap="round" />
           </g>
         </svg>
-      </div>
-
-      {/* Animation slot & look indicator (subtle caption for spoken audio sync) */}
-      <div className="absolute bottom-2 left-3 right-3 text-center">
-        <span className="inline-block bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium text-slate-700 shadow-sm border border-slate-200">
-          ✨ {currentLook.spoken}
-        </span>
-      </div>
-
+  );
+  const motion = (
       <style>{`
         @keyframes driftZoom {
           0% { transform: translateX(-150%) rotate(-3deg); }
@@ -399,6 +322,90 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
           100% { transform: translateY(18px) rotate(45deg); }
         }
       `}</style>
+  );
+  const label = `Cartoon avatar of ${presentation.name}. Current look: ${currentLook.spoken}`;
+  if (bare)
+    return (
+      <div className="pt-figure" role="img" aria-label={label} style={{ transform: transformStyle, transitionDuration: isSlow ? '1400ms' : '800ms' }}>
+        {figure}
+        {motion}
+      </div>
+    );
+
+  return (
+    <div
+      className="relative w-full max-w-xl h-[min(20rem,34dvh)] min-h-44 sm:h-[min(26rem,40dvh)] md:h-[min(30rem,42dvh)] mx-auto flex items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-sky-100 via-indigo-50 to-amber-50 border-4 border-amber-300 shadow-inner"
+      role="img"
+      aria-label={label}
+    >
+      {/* Background clouds & gentle stars */}
+      <div className="absolute inset-0 pointer-events-none opacity-40">
+        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="15%" cy="20%" r="28" fill="#fff" />
+          <circle cx="20%" cy="18%" r="22" fill="#fff" />
+          <circle cx="85%" cy="25%" r="32" fill="#fff" />
+          <circle cx="80%" cy="22%" r="24" fill="#fff" />
+          <polygon points="50,20 54,30 65,30 57,36 60,46 50,40 40,46 43,36 35,30 46,30" fill="#fde047" opacity="0.6" />
+          <polygon points="340,60 343,68 352,68 345,73 347,81 340,76 333,81 335,73 328,68 337,68" fill="#fde047" opacity="0.6" />
+        </svg>
+      </div>
+
+      {/* Trollz's drift cart drives past in front of her so a small child sees him */}
+      {showDriftCart && (
+        <div
+          className="absolute bottom-6 left-0 right-0 pointer-events-none z-20"
+          style={{ animation: 'driftZoom 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards' }}
+        >
+          <div className="w-max mx-auto">
+            <DriftCart />
+          </div>
+        </div>
+      )}
+
+      {/* Gentle floating confetti (look-009) - strictly <= 1 Hz, no flashing */}
+      {isConfetti && (
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+          {[...Array(12)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-3 h-3 rounded-full opacity-80"
+              style={{
+                backgroundColor: ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'][i % 5],
+                top: `${(i * 18) % 80}%`,
+                left: `${(i * 23) % 90}%`,
+                animation: `gentleFloat ${3 + (i % 3)}s ease-in-out infinite alternate`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Genie lamp poof effect (look-004) */}
+      {poofActive && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 animate-ping opacity-75">
+          <div className="w-48 h-48 bg-purple-300 rounded-full blur-xl" />
+        </div>
+      )}
+
+      {/* Avatar Container with Animated Transforms */}
+      <div
+        className="relative z-10 flex flex-col items-center justify-center transition-all duration-700 ease-in-out"
+        style={{
+          transform: `${transformStyle} ${capeSwirl ? 'rotate(360deg) scale(0.95)' : ''}`,
+          transitionDuration: isSlow ? '1400ms' : '800ms',
+        }}
+      >
+        {figure}
+      </div>
+
+      {/* Animation slot & look indicator (subtle caption for spoken audio sync) */}
+      <div className="absolute bottom-2 left-3 right-3 text-center">
+        <span className="inline-block bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium text-slate-700 shadow-sm border border-slate-200">
+          ✨ {currentLook.spoken}
+        </span>
+      </div>
+
+      {motion}
     </div>
   );
 };

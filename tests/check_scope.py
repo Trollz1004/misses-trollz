@@ -24,5 +24,7 @@ def walk(v):
 pup = list(walk(json.loads((root / "approved_banks" / "pupclaw.json").read_text(encoding="utf-8"))))
 for t in pup:
     if BLOCKED.search(t): fails.append(f"pupclaw: blocked word '{BLOCKED.search(t).group(0)}' in: {t[:60]}")
+for t in walk(json.loads((root / "approved_banks" / "toss.json").read_text(encoding="utf-8"))):
+    if BLOCKED.search(t): fails.append(f"toss: blocked word '{BLOCKED.search(t).group(0)}' in: {t[:60]}")
 print("\n".join(fails) or f"scope ok: {len(ids)} bank entries, {len(pup)} Pupclaw lines")
 sys.exit(1 if fails else 0)

@@ -46,6 +46,10 @@ The first build was made by Gemini in Google AI Studio from `AI-STUDIO-PROMPT.md
 
 Open `#/pupclaw` (or the Pupclaw link on settings) for Pupclaw, an interactive companion for learners. It follows the same principles: tap buttons without typing, collects no personal data, makes zero network calls, and all activities come from `approved_banks/pupclaw.json`. Play levels (Baby, Little, Bright or Big Paws) are set behind a guardian math check. Read-aloud uses device-native voices. The code is in `src/pupclaw/` and tests are in `tests/pupclaw.test.ts`.
 
+## Pom-Pom Toss
+
+Tap anywhere and a soft pom-pom flies there. Hit the star and the sign flips to a heart. Nobody can lose: every toss fills the giggle meter. The **Toss for me!** button plays the whole game with one finger or one switch. It uses pom-poms, never food, for children who cannot eat or drink. The words are in `approved_banks/toss.json`, the game is `src/components/PomPomToss.tsx`, and it opens from both Misses Trollz and Pupclaw.
+
 ## Free to everyone
 
 Code is MIT (`LICENSE`). Art, text and banks are CC0 (`ASSETS-LICENSE`). Free, open source software.

@@ -166,7 +166,9 @@ test('every story card, and every spoken story, ends with the caregiver line', (
   assert.ok(withCaregiverLine('The end.').endsWith(PUPCLAW_HELP_LINE));
   const app = fs.readFileSync(path.join(DIR, 'PupclawApp.tsx'), 'utf8');
   const spoken = app.match(/\bsay\(withCaregiverLine\(/g) || [];
-  assert.ok(spoken.length >= 6, 'stories, fables, adventures, bedtime and the daily treat read the caregiver line aloud');
+  assert.match(app, /const readPage = \(text: string\) => \{[^}]*?say\(withCaregiverLine\(text\), \{ onEnd \}\);/, 'every page of every story and fable closes with it');
+  assert.match(app, /onLine=\{\(t\) => gameSay\(withCaregiverLine\(t\)\)\}/, 'so does every spoken line of Pom-Pom Toss');
+  assert.ok(spoken.length >= 5, 'stories, fables, adventures, bedtime and the daily treat read the caregiver line aloud');
 });
 
 test('sound and read-aloud start off until a grown-up turns them on', () => {

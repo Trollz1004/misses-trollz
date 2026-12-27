@@ -249,14 +249,15 @@
   ],
   "stickers": [
     { "id": "chatty", "art": "🐶", "name": "Chatty Pup", "hint": "ask 3 questions" },
-    { "id": "story", "art": "📖", "name": "Story Explorer", "hint": "hear a story" },
-    { "id": "fable", "art": "🦉", "name": "Fable Sage", "hint": "hear a fable" },
+    { "id": "story", "art": "📖", "name": "Story Explorer", "hint": "finish a story" },
+    { "id": "fable", "art": "🦉", "name": "Fable Sage", "hint": "finish a fable" },
     { "id": "trail", "art": "🗺️", "name": "Trail Blazer", "hint": "finish an adventure" },
     { "id": "math", "art": "⭐", "name": "Math Whiz", "hint": "get 3 right in a row" },
     { "id": "riddle", "art": "🎈", "name": "Riddle Rascal", "hint": "crack a riddle" },
     { "id": "artist", "art": "🎨", "name": "Artist Paw", "hint": "stamp a paw print" },
     { "id": "peek", "art": "🙈", "name": "Peek Champ", "hint": "play peek-a-boo 5 times" },
     { "id": "daily", "art": "🌞", "name": "Early Bird", "hint": "hear the joke or fact of the day" },
+    { "id": "toss", "art": "🧶", "name": "Pom-Pom Pro", "hint": "fill the giggle meter" },
     { "id": "bed", "art": "🌙", "name": "Bedtime Star", "hint": "hear a sleepy story" }
   ],
   "stretch": {

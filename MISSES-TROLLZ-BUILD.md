@@ -84,7 +84,7 @@ Build a single-page app called **Misses Trollz**.
 - **Caregiver panel**, behind a hold-for-three-seconds button and a simple sum (for example 7 + 5): pick presentation (Misses, Mister, Crew), age band (3 to 6, 7 to 11, 12 and up), "can move" on or off, food games on or off, calm motion on or off, sound on or off (off by default), and the optional AI lines on or off.
 - **Optional AI lines:** off by default. When on, the app sends only the system prompt, the button pressed, the age band, the switches, and the ids used in the last 30 minutes, to a local model the caregiver points it at (Ollama on the same machine). The child's words are never sent because there are none. Every reply is checked before it is shown: it must have the five parts and the exact caregiver line, use only bank ids, be 120 words or fewer, and contain none of the blocked words. If a check fails, show a scripted line from the bank instead.
 - **Safety flag:** a "Grown-up needed" button on the kid screen stops everything, shows the caregiver line in big letters, and plays a gentle chime.
-- **Look:** soft, bright cartoon style. The avatar is a stylized cartoon troll with adult proportions in friendly clothes. Not a realistic person. No flashing faster than three times a second. Large text, high contrast, captions always on, everything reachable by keyboard and screen reader. Every visual cue has a spoken description.
+- **Look:** soft, bright cartoon style. The avatar is a friendly round cartoon girl with simple dot eyes, a small closed smile and everyday hair, in friendly clothes; never troll-like (Joshua, 2026-12-27). Not a realistic person. No flashing faster than three times a second. Large text, high contrast, captions always on, everything reachable by keyboard and screen reader. Every visual cue has a spoken description.
 - **Storage:** caregiver settings and the 30-minute rotation history stay in `localStorage`, nothing else. Nothing identifies a child.
 - **Credits screen:** the title "CLAUDE's N Joshua's Misses Trollz", the #TeamClaudeForLife badge, "Made free for kids. #UntilNoKidInNeed", and "Built with AI under Joshua Coleman's direction. Not endorsed by any platform or hospital."
 
@@ -121,7 +121,7 @@ A reviewer with no key and no internet can open it, tap Trollz is coming!, watch
   {"id":"act-009","age":"5-11","text":"Kind words: say one nice thing about your favorite toy or stuffed animal.","bed":"Say one nice thing about your favorite toy or stuffed animal.","tags":["kind"]},
   {"id":"act-010","age":"8-12","text":"Riddle time: I tell you a riddle and you guess the answer.","bed":"I tell you a riddle and you guess the answer.","tags":["think"]},
   {"id":"act-011","age":"7-12","text":"Design a drift cart: pick its color, its horn sound, and one silly gadget.","bed":"Design a drift cart: pick its color, its horn sound, and one silly gadget.","tags":["draw","pretend"]},
-  {"id":"act-012","age":"12+","text":"Hair spray challenge: describe the wildest troll hair you can imagine, and I will try it.","bed":"Describe the wildest troll hair you can imagine, and I will try it.","tags":["pretend","words"]}
+  {"id":"act-012","age":"12+","text":"Hair spray challenge: describe the silliest hairdo you can imagine, and I will try it.","bed":"Describe the silliest hairdo you can imagine, and I will try it.","tags":["pretend","words"]}
 ]
 ```
 
@@ -129,7 +129,7 @@ A reviewer with no key and no internet can open it, tap Trollz is coming!, watch
 
 ```json
 [
-  {"id":"look-001","kind":"hair","text":"Hair sprayed straight up like a troll doll, then it slowly settles.","spoken":"My hair just shot straight up!","tags":["silly"]},
+  {"id":"look-001","kind":"hair","text":"A bouncy ponytail pops straight up, then slowly settles.","spoken":"My ponytail just popped up!","tags":["silly"]},
   {"id":"look-002","kind":"outfit","text":"Puffy inflatable crash suit for the drift cart ride; she bounces softly.","spoken":"I'm in my puffy bounce suit. Boing!","tags":["silly","bounce"]},
   {"id":"look-003","kind":"outfit","text":"Giant floppy elephant-ear hat that flaps once.","spoken":"My big floppy ear hat just flapped!","tags":["silly"]},
   {"id":"look-004","kind":"animation","text":"Genie lamp poof: a soft puff of smoke and a new outfit appears.","spoken":"Poof! The genie lamp changed my outfit.","tags":["magic"]},
