@@ -67,8 +67,8 @@ interface Props {
   font: number;
   speaking: boolean;
   another: string;
-  /** Reads one page; `last` is true when the help line must follow. */
-  onRead: (text: string, last: boolean) => void;
+  /** Reads one page; the caller adds the help line. */
+  onRead: (text: string) => void;
   onStop: () => void;
   onTurn: (text: string, last: boolean) => void;
   onAnother: () => void;
@@ -111,7 +111,7 @@ export const StoryPages: React.FC<Props> = ({ title, paras, art, moral, font, sp
         )}
         <Btn
           className="pc-read"
-          onClick={() => (speaking ? onStop() : onRead(words(page), last))}
+          onClick={() => (speaking ? onStop() : onRead(words(page)))}
           style={{ ...pill('#2BB3A3', INK, 19, '12px 18px'), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
         >
           <Speaker size={20} />

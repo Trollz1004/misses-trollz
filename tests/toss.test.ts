@@ -6,6 +6,8 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import bank from '../approved_banks/toss.json';
 import { METER_FULL, PomPomToss, giggles, isHit, signAt } from '../src/components/PomPomToss';
+import { AvatarView } from '../src/components/AvatarView';
+import { getLookById, getPresentationById } from '../src/utils/banks';
 import { StoryPages, picturesFor } from '../src/pupclaw/StoryPages';
 import { BANDS, FABLE_ANIMALS, FABLE_LESSONS, fableFor, themesFor } from '../src/pupclaw/bank';
 import { BLOCKED_WORDS, CAREGIVER_LINE, PERSONAL_DATA_PATTERNS, PUPCLAW_HELP_LINE } from '../src/constants/safety';
@@ -72,4 +74,17 @@ test('every story and fable page has a picture that is not food, and the help li
     for (const l of FABLE_LESSONS) look(fableFor(band, FABLE_ANIMALS[0].id, l.id).paras, FABLE_ANIMALS[0].art);
   }
   assert.ok(pictured / pages > 0.75, `most pages show something from their own words (${pictured} of ${pages})`);
+});
+
+test('the toss scene is described, slows for calm motion, and stops for the help screen', () => {
+  const settings = { calmMotion: false } as never;
+  const look = getLookById('look-006')!;
+  const html = renderToStaticMarkup(React.createElement(AvatarView, { bare: true, currentLook: look, presentation: getPresentationById('pres-001'), settings }));
+  assert.ok(html.includes('role="img"') && html.includes(look.spoken), 'the friend has a spoken description');
+  const calm = renderToStaticMarkup(React.createElement(PomPomToss, { helpLine: CAREGIVER_LINE, calm: true, onBack: () => {}, children: null }));
+  assert.ok(calm.includes('data-still="1"'));
+  const [, slow, quick] = src.match(/const FLY = still \? (\d+) : (\d+);/)!;
+  assert.ok(Number(slow) > Number(quick), 'calm motion is slower, never faster');
+  assert.match(src, /if \(paused\) dropTosses\(\);/);
+  for (const app of ['src/App.tsx', 'src/pupclaw/PupclawApp.tsx']) assert.match(fs.readFileSync(app, 'utf8'), /<PomPomToss[^]*?paused=\{/, app);
 });

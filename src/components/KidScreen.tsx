@@ -91,7 +91,7 @@ export const KidScreen: React.FC<KidScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-amber-50/60 text-slate-900 select-none pb-24">
+    <div className="flex flex-col min-h-screen bg-amber-50/60 text-slate-900 select-none pb-2">
       {/* Header bar: Title, Caregiver Hold Button, Sound Read Button */}
       <header className="w-full max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

@@ -2,6 +2,7 @@
  * Misses Trollz - Gentle Web Audio Chime & Accessibility Synthesizer
  * Zero external audio libraries, runs offline.
  */
+import { pickVoice } from '../pupclaw/voice';
 
 let audioCtx: AudioContext | null = null;
 
@@ -114,10 +115,16 @@ export function playCartSound(): void {
  * Optional spoken description for screen reader & visual impairment accessibility
  */
 export function speakText(text: string): void {
+  // On-device voices only: the browser's default can be a cloud voice, and this app
+  // promises that nothing leaves the device. The words are always on screen too.
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
   try {
     window.speechSynthesis.cancel();
+    const voice = pickVoice(window.speechSynthesis.getVoices(), 'any');
+    if (!voice) return;
     const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
     utterance.rate = 0.9; // Friendly, clear pacing
     utterance.pitch = 1.1; // Warm tone
     window.speechSynthesis.speak(utterance);

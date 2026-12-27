@@ -311,19 +311,18 @@ export const PupclawApp: React.FC = () => {
     stopSpeaking();
     setSpeaking(false);
   };
-  /** Reads one page. The last page of every story closes with the help line, word for word. */
-  const readPage = (text: string, last: boolean) => {
+  /** Reads one page. Every page closes with the help line, word for word: a child may stop on any of them. */
+  const readPage = (text: string) => {
     setSpeaking(true);
     const onEnd = () => setSpeaking(false);
-    if (last) say(withCaregiverLine(text), { onEnd });
-    else say(text, { onEnd });
+    say(withCaregiverLine(text), { onEnd });
   };
   /** The sticker comes at the end of the story, so its pop-up never covers the words. */
   const turnPage = (text: string, last: boolean, kind: 'story' | 'fable') => {
     boop();
     if (last && kind === 'story') award('story');
     if (last && kind === 'fable') award('fable');
-    if (settings.autoRead && young) readPage(text, last);
+    if (settings.autoRead && young) readPage(text);
   };
   const pickTheme = (tale: Tale, art: string) => {
     boop();
@@ -332,7 +331,7 @@ export const PupclawApp: React.FC = () => {
     later(() => {
       setStory(tale);
       setStoryStage('read');
-      if (settings.autoRead && young) readPage(`${tale.title}. ${tale.paras[0]}`, tale.paras.length === 1);
+      if (settings.autoRead && young) readPage(`${tale.title}. ${tale.paras[0]}`);
     }, 700);
   };
   const storyFont = young ? 24 : band === 'bright' ? 21 : 19;
@@ -345,7 +344,7 @@ export const PupclawApp: React.FC = () => {
       const f = fableFor(band, fableAnimal.id, lessonId);
       setFable(f);
       setFableStage('read');
-      if (settings.autoRead && young) readPage(`${f.title}. ${f.paras[0]}`, f.paras.length === 1);
+      if (settings.autoRead && young) readPage(`${f.title}. ${f.paras[0]}`);
     }, 700);
   };
 
@@ -1065,11 +1064,12 @@ export const PupclawApp: React.FC = () => {
           <PomPomToss
             helpLine={HELP}
             calm={settings.calm}
+            paused={grownUpNeeded}
             onBack={home}
             onToss={boop}
             onHit={() => sfx('right')}
             onFull={() => award('toss')}
-            onLine={gameSay}
+            onLine={(t) => gameSay(withCaregiverLine(t))}
           >
             <Pup />
           </PomPomToss>

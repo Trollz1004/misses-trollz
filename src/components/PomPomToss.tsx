@@ -7,9 +7,12 @@
  *   giggle meter; hitting the star fills it faster.
  * - Works from bed with one finger, or with one big button (or one switch) alone.
  * - Every word comes from approved_banks/toss.json, and the help line is always shown.
- * - Nothing flashes. Calm motion holds the sign still and drops the confetti.
+ * - Nothing flashes. Calm motion holds the sign still, drops the confetti, and lets each
+ *   pom-pom fade in where it lands instead of flying.
+ * - When a grown-up is needed, a pom-pom still in the air is dropped: nothing lands,
+ *   speaks or wins a sticker behind the help screen.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import bank from '../../approved_banks/toss.json';
 
 export const TOSS = bank;
@@ -61,6 +64,8 @@ export interface PomPomTossProps {
   children: React.ReactNode;
   helpLine: string;
   calm?: boolean;
+  /** True while the Grown-up needed screen is open. */
+  paused?: boolean;
   onBack: () => void;
   onToss?: () => void;
   onHit?: () => void;
@@ -69,7 +74,7 @@ export interface PomPomTossProps {
   onLine?: (text: string) => void;
 }
 
-export const PomPomToss: React.FC<PomPomTossProps> = ({ children, helpLine, calm = false, onBack, onToss, onHit, onFull, onLine }) => {
+export const PomPomToss: React.FC<PomPomTossProps> = ({ children, helpLine, calm = false, paused = false, onBack, onToss, onHit, onFull, onLine }) => {
   const [poms, setPoms] = useState<Pom[]>([]);
   const [meter, setMeter] = useState(0);
   const [line, setLine] = useState(bank.start);
@@ -99,12 +104,20 @@ export const PomPomToss: React.FC<PomPomTossProps> = ({ children, helpLine, calm
     tick(t0.current);
     return () => cancelAnimationFrame(raf);
   }, [still]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const dropTosses = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+  useEffect(() => dropTosses, []);
+  // Before paint, so no landing can slip in between the button press and the help screen.
+  useLayoutEffect(() => {
+    if (paused) dropTosses();
+  }, [paused]);
 
-  const FLY = still ? 260 : 620;
+  const FLY = still ? 900 : 620;
   const toss = (x: number, y: number) => {
     const box = scene.current?.getBoundingClientRect();
-    if (!box || meterRef.current >= METER_FULL) return;
+    if (!box || paused || meterRef.current >= METER_FULL) return;
     onToss?.();
     const id = n.current++;
     // Judged where the sign will be when the pom-pom lands, so what she sees is what counts.
@@ -142,8 +155,7 @@ export const PomPomToss: React.FC<PomPomTossProps> = ({ children, helpLine, calm
     else toss(s.x, s.y);
   };
   const again = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
+    dropTosses();
     meterRef.current = 0;
     setMeter(0);
     setPoms([]);
@@ -151,7 +163,7 @@ export const PomPomToss: React.FC<PomPomTossProps> = ({ children, helpLine, calm
   };
 
   return (
-    <main className="pt-root" aria-label={bank.title}>
+    <main className="pt-root" data-still={still ? '1' : undefined} aria-label={bank.title}>
       <header className="pt-head">
         <button type="button" className="pt-back" onClick={onBack}>
           ← Back
@@ -171,7 +183,7 @@ export const PomPomToss: React.FC<PomPomTossProps> = ({ children, helpLine, calm
           <path d="M0 60 Q90 10 200 52 T400 40 V120 H0Z" fill="#BFE8B4" />
           <path d="M0 86 Q120 50 230 82 T400 74 V120 H0Z" fill="#9AD78C" />
         </svg>
-        <div className="pt-friend" key={`w${wiggle}`} data-wiggle={wiggle > 0 && !still ? '1' : undefined}>
+        <div className="pt-friend" data-wiggle={wiggle > 0 && !still ? (wiggle % 2 ? 'a' : 'b') : undefined}>
           {children}
         </div>
         <div ref={sign} className="pt-sign" style={{ left: '50%', top: '21%' }} aria-hidden="true">

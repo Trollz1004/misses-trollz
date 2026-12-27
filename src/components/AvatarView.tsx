@@ -323,13 +323,20 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
         }
       `}</style>
   );
-  if (bare) return <>{figure}{motion}</>;
+  const label = `Cartoon avatar of ${presentation.name}. Current look: ${currentLook.spoken}`;
+  if (bare)
+    return (
+      <div className="pt-figure" role="img" aria-label={label} style={{ transform: transformStyle, transitionDuration: isSlow ? '1400ms' : '800ms' }}>
+        {figure}
+        {motion}
+      </div>
+    );
 
   return (
     <div
       className="relative w-full max-w-xl h-[min(20rem,34dvh)] min-h-44 sm:h-[min(26rem,40dvh)] md:h-[min(30rem,42dvh)] mx-auto flex items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-sky-100 via-indigo-50 to-amber-50 border-4 border-amber-300 shadow-inner"
       role="img"
-      aria-label={`Cartoon avatar of ${presentation.name}. Current look: ${currentLook.spoken}`}
+      aria-label={label}
     >
       {/* Background clouds & gentle stars */}
       <div className="absolute inset-0 pointer-events-none opacity-40">

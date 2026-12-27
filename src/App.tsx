@@ -6,6 +6,7 @@ import { CaregiverSettings, FormattedReply, LookEntry, PresentationEntry, Rotati
 import { LOOKS, PRESENTATIONS, getLookById, getPresentationById } from './utils/banks';
 import { cleanOldRotationRecords } from './utils/rotation';
 import { requestAILine, getScriptedReply } from './utils/aiClient';
+import { warmVoices } from './pupclaw/voice';
 import { playCartSound, playGentleChime, playPopSound, speakText, stopSpeaking } from './utils/audio';
 import { PomPomToss } from './components/PomPomToss';
 import { AvatarView } from './components/AvatarView';
@@ -69,6 +70,9 @@ export default function App() {
     }
     return [];
   });
+
+  // Some browsers only list their voices after the first ask.
+  useEffect(warmVoices, []);
 
   // Current presentation and active look
   const presentation: PresentationEntry = getPresentationById(settings.presentationId);
@@ -182,12 +186,13 @@ export default function App() {
           <PomPomToss
             helpLine={CAREGIVER_LINE}
             calm={settings.calmMotion}
+            paused={isGrownUpNeededOpen}
             onBack={() => {
               stopSpeaking();
               setIsTossOpen(false);
             }}
             onToss={() => settings.soundEnabled && playPopSound()}
-            onLine={(t) => settings.soundEnabled && !isGrownUpNeededOpen && speakText(`${t} ${CAREGIVER_LINE}`)}
+            onLine={(t) => settings.soundEnabled && speakText(`${t} ${CAREGIVER_LINE}`)}
           >
             <AvatarView bare currentLook={currentLook} presentation={presentation} settings={settings} />
           </PomPomToss>
@@ -223,7 +228,13 @@ export default function App() {
       />
       )}
 
-      {!isTossOpen && <KidTrustLine />}
+      {!isTossOpen && (
+        <>
+          <KidTrustLine />
+          {/* Room for the fixed Grown-up needed bar, so it never covers the safety link. */}
+          <div className="h-24" aria-hidden="true" />
+        </>
+      )}
 
       {/* Caregiver Settings Modal */}
       <CaregiverModal
