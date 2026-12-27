@@ -72,7 +72,7 @@ export default function App() {
 
   // Current presentation and active look
   const presentation: PresentationEntry = getPresentationById(settings.presentationId);
-  const [currentLook, setCurrentLook] = useState<LookEntry>(() => LOOKS[0]);
+  const [currentLook, setCurrentLook] = useState<LookEntry>(() => getLookById('look-006') ?? LOOKS[0]);
   const [activeReply, setActiveReply] = useState<FormattedReply | null>(null);
 
   // Animation & gag triggers

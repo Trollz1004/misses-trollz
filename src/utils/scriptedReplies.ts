@@ -84,7 +84,7 @@ export function generateNewLookReply(
 
   const gameBullets = [
     `• Guess what silly gear I just put on!`,
-    `• Give it a score from 1 to 10 troll giggles!`,
+    `• Give it a score from 1 to 10 giggles!`,
   ];
 
   const lookLine = `New look: ${look.text} ${look.spoken}`;
