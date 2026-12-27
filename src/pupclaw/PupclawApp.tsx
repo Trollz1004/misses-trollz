@@ -31,6 +31,9 @@ import { SOUNDS, VoiceId, speak, stopSpeaking, warmVoices } from './voice';
 import { DEFAULT_PUPCLAW_SETTINGS, PupclawGrownUps, PupclawSettings } from './PupclawGrownUps';
 import { Game, PupclawGames } from './PupclawGames';
 import { PupclawDraw } from './PupclawDraw';
+import { StoryPages } from './StoryPages';
+import { PomPomToss, TOSS } from '../components/PomPomToss';
+import { PUPCLAW_HELP_LINE as HELP } from '../constants/safety';
 import { BROWN, Btn, CaregiverNote, CREAM, Header, INK, Loading, MASCOT, MUTED, ORANGE_TEXT, Page, SOFT, StoryCard, ThinkingDots, pill } from './ui';
 import { GrownUpNeededModal } from '../components/GrownUpNeededModal';
 import { KidTrustLine } from '../components/site/KidTrustLine';
@@ -43,7 +46,7 @@ const SETTINGS_KEY = 'pupclaw_settings_v1';
 // memory and is gone when the page closes; this old key is only here to erase it.
 const OLD_STICKERS_KEY = 'pupclaw_stickers_v1';
 
-type Screen = 'welcome' | 'home' | 'ask' | 'story' | 'games' | 'draw' | 'grownups' | 'fable' | 'paths' | 'bed';
+type Screen = 'welcome' | 'home' | 'ask' | 'story' | 'games' | 'draw' | 'grownups' | 'fable' | 'paths' | 'bed' | 'toss';
 interface Msg {
   id: number;
   who: 'pup' | 'kid';
@@ -100,6 +103,7 @@ export const PupclawApp: React.FC = () => {
   // Stories, fables, adventures, bedtime
   const [storyStage, setStoryStage] = useState<'pick' | 'loading' | 'read'>('pick');
   const [story, setStory] = useState<Tale>({ title: '', paras: [] });
+  const [storyArt, setStoryArt] = useState('🐶');
   const [speaking, setSpeaking] = useState(false);
   const [fableStage, setFableStage] = useState<'animal' | 'lesson' | 'loading' | 'read'>('animal');
   const [fableAnimal, setFableAnimal] = useState(FABLE_ANIMALS[0]);
@@ -303,20 +307,35 @@ export const PupclawApp: React.FC = () => {
 
   // ---------- Stories ----------
   const storyHeading = band === 'baby' ? 'Sing-Song Rhymes' : band === 'little' ? 'Story Time' : band === 'bright' ? 'Story Maker' : 'Story Studio';
-  const pickTheme = (tale: Tale) => {
+  const stopReading = () => {
+    stopSpeaking();
+    setSpeaking(false);
+  };
+  /** Reads one page. The last page of every story closes with the help line, word for word. */
+  const readPage = (text: string, last: boolean) => {
+    setSpeaking(true);
+    const onEnd = () => setSpeaking(false);
+    if (last) say(withCaregiverLine(text), { onEnd });
+    else say(text, { onEnd });
+  };
+  /** The sticker comes at the end of the story, so its pop-up never covers the words. */
+  const turnPage = (text: string, last: boolean, kind: 'story' | 'fable') => {
     boop();
+    if (last && kind === 'story') award('story');
+    if (last && kind === 'fable') award('fable');
+    if (settings.autoRead && young) readPage(text, last);
+  };
+  const pickTheme = (tale: Tale, art: string) => {
+    boop();
+    setStoryArt(art);
     setStoryStage('loading');
     later(() => {
       setStory(tale);
       setStoryStage('read');
-      award('story');
-      if (settings.autoRead && young) {
-        setSpeaking(true);
-        say(withCaregiverLine(`${tale.title}. ${tale.paras.join(' ')}`), { onEnd: () => setSpeaking(false) });
-      }
+      if (settings.autoRead && young) readPage(`${tale.title}. ${tale.paras[0]}`, tale.paras.length === 1);
     }, 700);
   };
-  const storyFont = young ? 26 : band === 'bright' ? 22 : 19;
+  const storyFont = young ? 24 : band === 'bright' ? 21 : 19;
 
   // ---------- Fables ----------
   const makeFable = (lessonId: string) => {
@@ -326,8 +345,7 @@ export const PupclawApp: React.FC = () => {
       const f = fableFor(band, fableAnimal.id, lessonId);
       setFable(f);
       setFableStage('read');
-      award('fable');
-      autoSay(withCaregiverLine(`${f.title}. ${f.paras.join(' ')} The moral of the story: ${f.moral}`));
+      if (settings.autoRead && young) readPage(`${f.title}. ${f.paras[0]}`, f.paras.length === 1);
     }, 700);
   };
 
@@ -430,6 +448,7 @@ export const PupclawApp: React.FC = () => {
           go('story');
         },
       });
+    if (s.allowGames) tiles.push({ title: TOSS.title, sub: TOSS.sub, bg: '#FFD0E4', icon: 'peek', open: () => go('toss') });
     if (s.allowDraw) tiles.push({ title: 'Squiggle Time', sub: 'big happy scribbles', bg: '#E6D6F5', icon: 'art', open: () => go('draw') });
     if (s.allowStory)
       tiles.push({
@@ -478,6 +497,7 @@ export const PupclawApp: React.FC = () => {
           go('games');
         },
       });
+    if (s.allowGames) tiles.push({ title: TOSS.title, sub: TOSS.sub, bg: '#FFD0E4', icon: 'peek', open: () => go('toss') });
     if (s.allowDraw) tiles.push({ title: band === 'big' ? 'Sketch Pad' : 'Drawing Den', sub: 'paint with paws!', bg: '#E6D6F5', icon: 'art', open: () => go('draw') });
     if (s.allowStory)
       tiles.push({
@@ -615,7 +635,7 @@ export const PupclawApp: React.FC = () => {
                 {grownUpsButton(true)}
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 18, margin: '10px 0 26px', flexWrap: 'wrap' }}>
+            <div className="pc-home-top" style={{ display: 'flex', alignItems: 'center', gap: 18, margin: '10px 0 26px', flexWrap: 'wrap' }}>
               <button type="button" onClick={pet} title="Pet the puppy!" aria-label="Pet the puppy" style={{ width: 120, flex: 'none', background: 'none', border: 'none', cursor: 'pointer', padding: 0, animation: 'hopc-bob 2.6s ease-in-out infinite' }}>
                 <Pup />
               </button>
@@ -628,30 +648,7 @@ export const PupclawApp: React.FC = () => {
                 )}
               </div>
             </div>
-            <div style={{ background: '#FFF1BF', border: `3.5px solid ${INK}`, borderRadius: 22, boxShadow: `0 5px 0 ${SOFT}`, padding: '16px 22px', margin: '0 0 26px', display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
-              <div style={{ fontSize: 42, lineHeight: 1 }} aria-hidden="true">
-                {treat.art}
-              </div>
-              <div style={{ flex: 1, minWidth: 220 }}>
-                <div className="pc-d" style={{ fontSize: 19, color: MUTED }}>
-                  {treat.label}
-                </div>
-                <div style={{ fontWeight: 800, fontSize: 18, lineHeight: 1.45, ...TEXT.pretty }}>{treat.text}</div>
-              </div>
-              <Btn
-                onClick={() => {
-                  boop();
-                  award('daily');
-                  say(withCaregiverLine(`${treat.label}! ${treat.text}`));
-                }}
-                dy={3}
-                style={{ ...pill('#2BB3A3', INK, 17, '9px 22px', 4), display: 'flex', alignItems: 'center', gap: 7 }}
-              >
-                <Speaker />
-                Read to me
-              </Btn>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(225px,1fr))', gap: 20 }}>
+            <div className="pc-tiles" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(225px,1fr))', gap: 20 }}>
               {tiles.map((t, i) => (
                 <Btn
                   key={t.title}
@@ -686,6 +683,29 @@ export const PupclawApp: React.FC = () => {
                   </span>
                 </Btn>
               ))}
+            </div>
+            <div style={{ background: '#FFF1BF', border: `3.5px solid ${INK}`, borderRadius: 22, boxShadow: `0 5px 0 ${SOFT}`, padding: '16px 22px', margin: '22px 0 0', display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+              <div style={{ fontSize: 42, lineHeight: 1 }} aria-hidden="true">
+                {treat.art}
+              </div>
+              <div style={{ flex: 1, minWidth: 220 }}>
+                <div className="pc-d" style={{ fontSize: 19, color: MUTED }}>
+                  {treat.label}
+                </div>
+                <div style={{ fontWeight: 800, fontSize: 18, lineHeight: 1.45, ...TEXT.pretty }}>{treat.text}</div>
+              </div>
+              <Btn
+                onClick={() => {
+                  boop();
+                  award('daily');
+                  say(withCaregiverLine(`${treat.label}! ${treat.text}`));
+                }}
+                dy={3}
+                style={{ ...pill('#2BB3A3', INK, 17, '9px 22px', 4), display: 'flex', alignItems: 'center', gap: 7 }}
+              >
+                <Speaker />
+                Read to me
+              </Btn>
             </div>
             {!tiles.length && <div style={{ fontWeight: 800, fontSize: 18, color: MUTED, textAlign: 'center' }}>A grown-up has paused the activities for now.</div>}
             <CaregiverNote center />
@@ -786,11 +806,11 @@ export const PupclawApp: React.FC = () => {
             {storyStage === 'pick' && (
               <>
                 <div style={{ fontWeight: 800, fontSize: 19, color: BROWN, marginBottom: 18 }}>{band === 'baby' ? 'Grown-ups: pick a rhyme to read to your little one!' : 'Pick a world. You are the hero of this story!'}</div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 18 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 18 }} className="pc-worlds">
                   {themesFor(band).map((t, i) => (
                     <Btn
                       key={t.id}
-                      onClick={() => pickTheme(t.tale)}
+                      onClick={() => pickTheme(t.tale, t.art)}
                       className="pc-lift"
                       style={{ background: THEME_BGS[i % THEME_BGS.length], border: `3.5px solid ${INK}`, borderRadius: 24, boxShadow: `0 6px 0 ${INK}`, padding: '22px 14px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}
                     >
@@ -807,45 +827,23 @@ export const PupclawApp: React.FC = () => {
             )}
             {storyStage === 'loading' && <Loading label={`${MASCOT} is fetching your story…`} />}
             {storyStage === 'read' && (
-              <StoryCard>
-                <h2 className="pc-d" style={{ fontSize: 36, lineHeight: 1.15, margin: '0 0 18px', ...TEXT.pretty }}>
-                  {story.title}
-                </h2>
-                {story.paras.map((p, i) => (
-                  <p key={i} style={{ fontWeight: 800, fontSize: storyFont, lineHeight: 1.65, margin: '0 0 16px', ...TEXT.pretty }}>
-                    {p}
-                  </p>
-                ))}
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10 }}>
-                  <Btn
-                    onClick={() => {
-                      boop();
-                      if (speaking) {
-                        stopSpeaking();
-                        setSpeaking(false);
-                        return;
-                      }
-                      setSpeaking(true);
-                      say(withCaregiverLine(`${story.title}. ${story.paras.join(' ')}`), { onEnd: () => setSpeaking(false) });
-                    }}
-                    style={{ ...pill('#2BB3A3', INK, 20, '12px 26px'), display: 'flex', alignItems: 'center', gap: 8 }}
-                  >
-                    <Speaker size={20} />
-                    {speaking ? 'Stop reading' : 'Read it to me!'}
-                  </Btn>
-                  <Btn
-                    onClick={() => {
-                      boop();
-                      stopSpeaking();
-                      setSpeaking(false);
-                      setStoryStage('pick');
-                    }}
-                    style={pill('#FFC93F', INK, 20, '12px 26px')}
-                  >
-                    Another one!
-                  </Btn>
-                </div>
-              </StoryCard>
+              <StoryPages
+                key={story.title}
+                title={story.title}
+                paras={story.paras}
+                art={storyArt}
+                font={storyFont}
+                speaking={speaking}
+                another="Another one!"
+                onRead={readPage}
+                onStop={stopReading}
+                onTurn={(t, last) => turnPage(t, last, 'story')}
+                onAnother={() => {
+                  boop();
+                  stopReading();
+                  setStoryStage('pick');
+                }}
+              />
             )}
           </Page>
         )}
@@ -893,41 +891,24 @@ export const PupclawApp: React.FC = () => {
             )}
             {fableStage === 'loading' && <Loading label={`${MASCOT} is digging up a fable…`} />}
             {fableStage === 'read' && (
-              <StoryCard>
-                <h2 className="pc-d" style={{ fontSize: 36, lineHeight: 1.15, margin: '0 0 18px', ...TEXT.pretty }}>
-                  {fable.title}
-                </h2>
-                {fable.paras.map((p, i) => (
-                  <p key={i} style={{ fontWeight: 800, fontSize: storyFont, lineHeight: 1.65, margin: '0 0 16px', ...TEXT.pretty }}>
-                    {p}
-                  </p>
-                ))}
-                <div className="pc-d" style={{ display: 'inline-block', background: '#FFC93F', border: `3px solid ${INK}`, borderRadius: 999, boxShadow: `0 4px 0 ${INK}`, padding: '10px 24px', fontSize: 20, margin: '6px 0 18px' }}>
-                  The moral: {fable.moral}
-                </div>
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                  <Btn
-                    onClick={() => {
-                      boop();
-                      say(withCaregiverLine(`${fable.title}. ${fable.paras.join(' ')} The moral of the story: ${fable.moral}`));
-                    }}
-                    style={{ ...pill('#2BB3A3', INK, 20, '12px 26px'), display: 'flex', alignItems: 'center', gap: 8 }}
-                  >
-                    <Speaker size={20} />
-                    Read it to me!
-                  </Btn>
-                  <Btn
-                    onClick={() => {
-                      boop();
-                      stopSpeaking();
-                      setFableStage('animal');
-                    }}
-                    style={pill('#FFC93F', INK, 20, '12px 26px')}
-                  >
-                    Another fable!
-                  </Btn>
-                </div>
-              </StoryCard>
+              <StoryPages
+                key={fable.title}
+                title={fable.title}
+                paras={fable.paras}
+                art={fableAnimal.art}
+                moral={fable.moral}
+                font={storyFont}
+                speaking={speaking}
+                another="Another fable!"
+                onRead={readPage}
+                onStop={stopReading}
+                onTurn={(t, last) => turnPage(t, last, 'fable')}
+                onAnother={() => {
+                  boop();
+                  stopReading();
+                  setFableStage('animal');
+                }}
+              />
             )}
           </Page>
         )}
@@ -1080,6 +1061,20 @@ export const PupclawApp: React.FC = () => {
           />
         )}
 
+        {screen === 'toss' && (
+          <PomPomToss
+            helpLine={HELP}
+            calm={settings.calm}
+            onBack={home}
+            onToss={boop}
+            onHit={() => sfx('right')}
+            onFull={() => award('toss')}
+            onLine={gameSay}
+          >
+            <Pup />
+          </PomPomToss>
+        )}
+
         {screen === 'draw' && <PupclawDraw title={band === 'baby' ? 'Squiggle Time' : band === 'big' ? 'Sketch Pad' : 'Drawing Den'} onBack={home} boop={boop} onStamp={() => award('artist')} />}
 
         {screen === 'grownups' && (
@@ -1109,20 +1104,17 @@ export const PupclawApp: React.FC = () => {
         )}
 
         {/* Room under the last row so the Grown-up needed button never covers it. */}
-        {kidSide && screen !== 'ask' && screen !== 'bed' && <div aria-hidden="true" style={{ height: 64 }} />}
+        {kidSide && screen !== 'ask' && screen !== 'bed' && <div aria-hidden="true" style={{ height: 78 }} />}
 
         {kidSide && !grownUpNeeded && (
+          <div className={`pc-helpbar${screen === 'bed' ? ' pc-night' : ''}`}>
           <Btn
             onClick={needGrownUp}
             label="Grown-up needed"
             dy={3}
             sh="#9F1239"
             style={{
-              position: 'fixed',
-              right: 16,
-              bottom: 16,
-              zIndex: 80,
-              ...pill('#FFE4E6', '#9F1239', 16, '10px 18px', 4, '#9F1239'),
+              ...pill('#FFE4E6', '#9F1239', 18, '11px 26px', 4, '#9F1239'),
               border: '3px solid #9F1239',
               display: 'flex',
               alignItems: 'center',
@@ -1135,6 +1127,7 @@ export const PupclawApp: React.FC = () => {
             </svg>
             Grown-up needed
           </Btn>
+          </div>
         )}
 
         {breakDue && kidSide && !grownUpNeeded && (
@@ -1207,7 +1200,7 @@ export const PupclawApp: React.FC = () => {
 
         {toast && !grownUpNeeded && (
           // The wrapper centers; the pill animates. One element doing both loses the centering.
-          <div style={{ position: 'fixed', left: 16, right: 16, bottom: 80, zIndex: 70, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+          <div style={{ position: 'fixed', left: 16, right: 16, bottom: 86, zIndex: 70, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
             <div
               role="status"
               className="pc-d"

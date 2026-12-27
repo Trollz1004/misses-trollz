@@ -38,7 +38,7 @@ export const GrownUpNeededModal: React.FC<GrownUpNeededModalProps> = ({ isOpen, 
 
         <div className="space-y-3">
           <h2 id="safety-alert-title" className="text-2xl sm:text-3xl font-black text-rose-700">
-            A Grown-Up Is Coming
+            Let's Get a Grown-Up
           </h2>
           <p className="text-base text-slate-600 font-medium">
             Everything is paused right now. You are safe.

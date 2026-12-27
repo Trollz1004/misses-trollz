@@ -112,3 +112,33 @@
 .pc-root ul.pc-list {
   list-style: disc;
 }
+
+/* Story pages: a picture on every page, and the page buttons always in one row. */
+.pc-picture { position: relative; height: 190px; overflow: hidden; border: 3px solid #4a3222; border-radius: 20px; animation: hopc-pop 0.35s both; }
+.pc-picture > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 48%; }
+.pc-picture span { position: absolute; line-height: 1; }
+.pc-prop { font-size: 40px; animation: hopc-bob 3s ease-in-out infinite; }
+.pc-hero { bottom: 14px; font-size: 76px; }
+.pc-walk { bottom: 10px; width: 78px; animation: hopc-bob 2.6s ease-in-out infinite; }
+.pc-turn { display: flex; flex-wrap: wrap; gap: 12px; }
+.pc-turn button { white-space: nowrap; }
+.pc-turn .pc-read { order: 3; flex: 1 0 100%; }
+/* The help button sits on its own strip, so it never hides words behind it. */
+.pc-helpbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: flex; justify-content: center; padding: 10px 16px 14px; background: linear-gradient(rgba(255, 246, 233, 0), #fff6e9 22%); pointer-events: none; }
+.pc-helpbar.pc-night { background: linear-gradient(rgba(58, 47, 100, 0), #3a2f64 22%); }
+.pc-helpbar > * { pointer-events: auto; }
+@media (max-width: 560px) {
+  .pc-picture { height: 168px; }
+  main[aria-label='Welcome'] { padding: 26px 20px 8px !important; }
+  main[aria-label='Welcome'] .pc-trust { margin-top: 14px !important; }
+  .pc-home-top { flex-wrap: nowrap !important; margin: 4px 0 16px !important; }
+  .pc-home-top > button { width: 84px !important; }
+  .pc-home-top > div { min-width: 0 !important; }
+  .pc-home-greet { font-size: 25px !important; }
+  .pc-tiles { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+  .pc-tiles > button { padding: 14px !important; min-height: 128px !important; gap: 8px !important; }
+  .pc-tiles .pc-d { font-size: 19px !important; }
+  .pc-worlds { grid-template-columns: 1fr 1fr !important; gap: 12px !important; }
+  .pc-worlds > button { padding: 14px 8px !important; }
+  .pc-worlds .pc-d { font-size: 19px !important; }
+}

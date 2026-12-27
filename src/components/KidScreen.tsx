@@ -11,7 +11,7 @@
  * - Hold-for-3-seconds caregiver entry button with visual progress.
  */
 import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, Gamepad2, Car, Moon, Bell, Volume2, ShieldAlert, Heart } from 'lucide-react';
+import { Sparkles, Star, Gamepad2, Car, Moon, Bell, Volume2, ShieldAlert, Heart } from 'lucide-react';
 import { CaregiverSettings, FormattedReply, LookEntry, PresentationEntry } from '../types';
 import { AvatarView } from './AvatarView';
 import { CAREGIVER_LINE } from '../constants/safety';
@@ -23,6 +23,7 @@ interface KidScreenProps {
   settings: CaregiverSettings;
   isDriftCartActive: boolean;
   onPlayGame: () => void;
+  onToss: () => void;
   onNewLook: () => void;
   onTrollzIsComing: () => void;
   onCalmTime: () => void;
@@ -48,6 +49,7 @@ export const KidScreen: React.FC<KidScreenProps> = ({
   settings,
   isDriftCartActive,
   onPlayGame,
+  onToss,
   onNewLook,
   onTrollzIsComing,
   onCalmTime,
@@ -89,7 +91,7 @@ export const KidScreen: React.FC<KidScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-amber-50/60 text-slate-900 select-none pb-6">
+    <div className="flex flex-col min-h-screen bg-amber-50/60 text-slate-900 select-none pb-24">
       {/* Header bar: Title, Caregiver Hold Button, Sound Read Button */}
       <header className="w-full max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -134,14 +136,14 @@ export const KidScreen: React.FC<KidScreenProps> = ({
               />
             )}
             <span className="relative z-10 flex items-center gap-1">
-              ⚙️ Grown-Ups {holdProgress > 0 ? `(${Math.ceil((3000 - (holdProgress * 30)) / 1000)}s)` : '(Hold 3s)'}
+              Grown-Ups {holdProgress > 0 ? `(${Math.ceil((3000 - (holdProgress * 30)) / 1000)}s)` : '(hold)'}
             </span>
           </button>
         </div>
       </header>
 
       {/* Main Play Area */}
-      <main id="main" className="flex-1 w-full max-w-2xl mx-auto px-4 flex flex-col justify-center-safe gap-5 py-2">
+      <main id="main" className="flex-1 w-full max-w-2xl mx-auto px-4 flex flex-col justify-center-safe gap-3 sm:gap-5 py-2">
         {/* Avatar View in the middle */}
         <section aria-label="Cartoon Avatar" className="w-full">
           <AvatarView
@@ -156,7 +158,7 @@ export const KidScreen: React.FC<KidScreenProps> = ({
         <section
           aria-live="polite"
           aria-atomic="true"
-          className="w-full bg-white rounded-3xl p-4 sm:p-5 shadow-lg border-4 border-amber-300 text-center min-h-[112px] flex flex-col justify-center transition-all"
+          className="w-full bg-white rounded-3xl p-3 sm:p-5 shadow-lg border-4 border-amber-300 text-center min-h-[96px] flex flex-col justify-center transition-all"
         >
           {activeReply ? (
             <div className="space-y-2">
@@ -181,13 +183,23 @@ export const KidScreen: React.FC<KidScreenProps> = ({
 
         {/* Big Buttons Underneath (Buttons only, no text box) */}
         <nav aria-label="Kid Actions" className="grid grid-cols-2 gap-3 sm:gap-4 w-full">
+          {/* The one she can play with her hands (or one finger, or one switch) */}
+          <button
+            type="button"
+            onClick={onToss}
+            className="col-span-2 py-2.5 sm:py-4 px-4 rounded-3xl bg-gradient-to-b from-pink-300 to-pink-400 hover:from-pink-400 hover:to-pink-400 text-slate-900 font-black text-lg sm:text-xl shadow-lg border-b-4 border-pink-600 active:border-b-0 active:translate-y-1 transition-all flex items-center justify-center gap-2.5 focus:outline-none focus:ring-4 focus:ring-pink-300"
+          >
+            <Star className="w-6 h-6 sm:w-8 sm:h-8 fill-amber-300" />
+            <span>Pom-Pom Toss</span>
+          </button>
+
           {/* 1. Play a game */}
           <button
             type="button"
             onClick={onPlayGame}
-            className="py-4 px-3 sm:py-5 sm:px-4 rounded-3xl bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-sky-700 active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center gap-1.5 focus:outline-none focus:ring-4 focus:ring-sky-300"
+            className="py-2.5 px-3 sm:py-5 sm:px-4 rounded-3xl bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-sky-700 active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center gap-1.5 focus:outline-none focus:ring-4 focus:ring-sky-300"
           >
-            <Gamepad2 className="w-7 h-7 sm:w-8 sm:h-8" />
+            <Gamepad2 className="w-6 h-6 sm:w-8 sm:h-8" />
             <span>Play a game</span>
           </button>
 
@@ -195,9 +207,9 @@ export const KidScreen: React.FC<KidScreenProps> = ({
           <button
             type="button"
             onClick={onNewLook}
-            className="py-4 px-3 sm:py-5 sm:px-4 rounded-3xl bg-gradient-to-b from-purple-400 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-purple-700 active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center gap-1.5 focus:outline-none focus:ring-4 focus:ring-purple-300"
+            className="py-2.5 px-3 sm:py-5 sm:px-4 rounded-3xl bg-gradient-to-b from-purple-400 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-purple-700 active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center gap-1.5 focus:outline-none focus:ring-4 focus:ring-purple-300"
           >
-            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8" />
+            <Sparkles className="w-6 h-6 sm:w-8 sm:h-8" />
             <span>New look</span>
           </button>
 
@@ -205,9 +217,9 @@ export const KidScreen: React.FC<KidScreenProps> = ({
           <button
             type="button"
             onClick={onTrollzIsComing}
-            className="py-4 px-3 sm:py-5 sm:px-4 rounded-3xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-black text-base sm:text-lg shadow-lg border-b-4 border-amber-600 active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center gap-1.5 focus:outline-none focus:ring-4 focus:ring-amber-300"
+            className="py-2.5 px-3 sm:py-5 sm:px-4 rounded-3xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 font-black text-base sm:text-lg shadow-lg border-b-4 border-amber-600 active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center gap-1.5 focus:outline-none focus:ring-4 focus:ring-amber-300"
           >
-            <Car className="w-7 h-7 sm:w-8 sm:h-8 text-slate-900" />
+            <Car className="w-6 h-6 sm:w-8 sm:h-8 text-slate-900" />
             <span>Trollz is coming!</span>
           </button>
 
@@ -215,22 +227,22 @@ export const KidScreen: React.FC<KidScreenProps> = ({
           <button
             type="button"
             onClick={onCalmTime}
-            className="py-4 px-3 sm:py-5 sm:px-4 rounded-3xl bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-emerald-700 active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center gap-1.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+            className="py-2.5 px-3 sm:py-5 sm:px-4 rounded-3xl bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-black text-base sm:text-lg shadow-lg border-b-4 border-emerald-700 active:border-b-0 active:translate-y-1 transition-all flex flex-col items-center justify-center gap-1.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
           >
-            <Moon className="w-7 h-7 sm:w-8 sm:h-8" />
+            <Moon className="w-6 h-6 sm:w-8 sm:h-8" />
             <span>Calm time</span>
           </button>
         </nav>
 
         {/* Safety Flag: "Grown-up needed" button */}
-        <div className="w-full pt-1">
+        <div className="fixed inset-x-0 bottom-0 z-40 px-4 pt-4 pb-3 bg-gradient-to-t from-amber-50 from-70% to-transparent">
           <button
             type="button"
             onClick={onGrownUpNeeded}
-            className="w-full py-4 px-4 rounded-3xl bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white font-black text-lg sm:text-xl shadow-lg border-b-4 border-rose-800 active:border-b-0 active:translate-y-1 transition-all flex items-center justify-center gap-2.5 focus:outline-none focus:ring-4 focus:ring-rose-300"
+            className="w-full max-w-2xl mx-auto py-3 px-4 rounded-3xl bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white font-black text-lg sm:text-xl shadow-lg border-b-4 border-rose-800 active:border-b-0 active:translate-y-1 transition-all flex items-center justify-center gap-2.5 focus:outline-none focus:ring-4 focus:ring-rose-300"
             aria-label="Grown-up needed: stop the game and call for help"
           >
-            <Bell className="w-7 h-7 sm:w-8 sm:h-8 animate-bounce" />
+            <Bell className="w-6 h-6 sm:w-8 sm:h-8" />
             <span>Grown-up needed</span>
           </button>
         </div>

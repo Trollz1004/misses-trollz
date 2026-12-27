@@ -19,6 +19,8 @@ interface AvatarViewProps {
   settings: CaregiverSettings;
   isDriftCartActive?: boolean;
   onSlotChange?: (slotIndex: number) => void;
+  /** Just her, with no sky or frame, for a game that draws its own scene. */
+  bare?: boolean;
 }
 
 /** One outline colour for every shape, so she reads as one drawn character. */
@@ -48,6 +50,7 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
   settings,
   isDriftCartActive = false,
   onSlotChange,
+  bare = false,
 }) => {
   const [slotIndex, setSlotIndex] = useState(0);
   const [poofActive, setPoofActive] = useState(false);
@@ -134,72 +137,10 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
   const legColor = isRacingHelmet ? '#ef4444' : '#6d5ba8';
   const shoeColor = isRacingHelmet ? '#1f2937' : '#f43f5e';
 
-  return (
-    <div
-      className="relative w-full max-w-xl h-80 sm:h-[26rem] md:h-[30rem] mx-auto flex items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-sky-100 via-indigo-50 to-amber-50 border-4 border-amber-300 shadow-inner"
-      role="img"
-      aria-label={`Cartoon avatar of ${presentation.name}. Current look: ${currentLook.spoken}`}
-    >
-      {/* Background clouds & gentle stars */}
-      <div className="absolute inset-0 pointer-events-none opacity-40">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="15%" cy="20%" r="28" fill="#fff" />
-          <circle cx="20%" cy="18%" r="22" fill="#fff" />
-          <circle cx="85%" cy="25%" r="32" fill="#fff" />
-          <circle cx="80%" cy="22%" r="24" fill="#fff" />
-          <polygon points="50,20 54,30 65,30 57,36 60,46 50,40 40,46 43,36 35,30 46,30" fill="#fde047" opacity="0.6" />
-          <polygon points="340,60 343,68 352,68 345,73 347,81 340,76 333,81 335,73 328,68 337,68" fill="#fde047" opacity="0.6" />
-        </svg>
-      </div>
-
-      {/* Trollz's drift cart drives past in front of her so a small child sees him */}
-      {showDriftCart && (
-        <div
-          className="absolute bottom-6 left-0 right-0 pointer-events-none z-20"
-          style={{ animation: 'driftZoom 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards' }}
-        >
-          <div className="w-max mx-auto">
-            <DriftCart />
-          </div>
-        </div>
-      )}
-
-      {/* Gentle floating confetti (look-009) - strictly <= 1 Hz, no flashing */}
-      {isConfetti && (
-        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-          {[...Array(12)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-3 h-3 rounded-full opacity-80"
-              style={{
-                backgroundColor: ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'][i % 5],
-                top: `${(i * 18) % 80}%`,
-                left: `${(i * 23) % 90}%`,
-                animation: `gentleFloat ${3 + (i % 3)}s ease-in-out infinite alternate`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Genie lamp poof effect (look-004) */}
-      {poofActive && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 animate-ping opacity-75">
-          <div className="w-48 h-48 bg-purple-300 rounded-full blur-xl" />
-        </div>
-      )}
-
-      {/* Avatar Container with Animated Transforms */}
-      <div
-        className="relative z-10 flex flex-col items-center justify-center transition-all duration-700 ease-in-out"
-        style={{
-          transform: `${transformStyle} ${capeSwirl ? 'rotate(360deg) scale(0.95)' : ''}`,
-          transitionDuration: isSlow ? '1400ms' : '800ms',
-        }}
-      >
+  const figure = (
         <svg
-          viewBox="0 0 240 260"
-          className="w-56 h-64 sm:w-72 sm:h-80 md:w-80 md:h-[22rem] drop-shadow-md select-none"
+          viewBox="0 -8 240 264"
+          className="w-auto max-w-full h-[min(16rem,27dvh)] sm:h-[min(20rem,32dvh)] md:h-[min(22rem,34dvh)] drop-shadow-md select-none overflow-visible"
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
@@ -366,15 +307,8 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
           <ellipse cx="120" cy="134" rx="9" ry="5" fill="#fb7185" />
           </g>
         </svg>
-      </div>
-
-      {/* Animation slot & look indicator (subtle caption for spoken audio sync) */}
-      <div className="absolute bottom-2 left-3 right-3 text-center">
-        <span className="inline-block bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium text-slate-700 shadow-sm border border-slate-200">
-          ✨ {currentLook.spoken}
-        </span>
-      </div>
-
+  );
+  const motion = (
       <style>{`
         @keyframes driftZoom {
           0% { transform: translateX(-150%) rotate(-3deg); }
@@ -399,6 +333,83 @@ export const AvatarView: React.FC<AvatarViewProps> = ({
           100% { transform: translateY(18px) rotate(45deg); }
         }
       `}</style>
+  );
+  if (bare) return <>{figure}{motion}</>;
+
+  return (
+    <div
+      className="relative w-full max-w-xl h-[min(20rem,34dvh)] min-h-44 sm:h-[min(26rem,40dvh)] md:h-[min(30rem,42dvh)] mx-auto flex items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-sky-100 via-indigo-50 to-amber-50 border-4 border-amber-300 shadow-inner"
+      role="img"
+      aria-label={`Cartoon avatar of ${presentation.name}. Current look: ${currentLook.spoken}`}
+    >
+      {/* Background clouds & gentle stars */}
+      <div className="absolute inset-0 pointer-events-none opacity-40">
+        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="15%" cy="20%" r="28" fill="#fff" />
+          <circle cx="20%" cy="18%" r="22" fill="#fff" />
+          <circle cx="85%" cy="25%" r="32" fill="#fff" />
+          <circle cx="80%" cy="22%" r="24" fill="#fff" />
+          <polygon points="50,20 54,30 65,30 57,36 60,46 50,40 40,46 43,36 35,30 46,30" fill="#fde047" opacity="0.6" />
+          <polygon points="340,60 343,68 352,68 345,73 347,81 340,76 333,81 335,73 328,68 337,68" fill="#fde047" opacity="0.6" />
+        </svg>
+      </div>
+
+      {/* Trollz's drift cart drives past in front of her so a small child sees him */}
+      {showDriftCart && (
+        <div
+          className="absolute bottom-6 left-0 right-0 pointer-events-none z-20"
+          style={{ animation: 'driftZoom 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards' }}
+        >
+          <div className="w-max mx-auto">
+            <DriftCart />
+          </div>
+        </div>
+      )}
+
+      {/* Gentle floating confetti (look-009) - strictly <= 1 Hz, no flashing */}
+      {isConfetti && (
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+          {[...Array(12)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-3 h-3 rounded-full opacity-80"
+              style={{
+                backgroundColor: ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'][i % 5],
+                top: `${(i * 18) % 80}%`,
+                left: `${(i * 23) % 90}%`,
+                animation: `gentleFloat ${3 + (i % 3)}s ease-in-out infinite alternate`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Genie lamp poof effect (look-004) */}
+      {poofActive && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 animate-ping opacity-75">
+          <div className="w-48 h-48 bg-purple-300 rounded-full blur-xl" />
+        </div>
+      )}
+
+      {/* Avatar Container with Animated Transforms */}
+      <div
+        className="relative z-10 flex flex-col items-center justify-center transition-all duration-700 ease-in-out"
+        style={{
+          transform: `${transformStyle} ${capeSwirl ? 'rotate(360deg) scale(0.95)' : ''}`,
+          transitionDuration: isSlow ? '1400ms' : '800ms',
+        }}
+      >
+        {figure}
+      </div>
+
+      {/* Animation slot & look indicator (subtle caption for spoken audio sync) */}
+      <div className="absolute bottom-2 left-3 right-3 text-center">
+        <span className="inline-block bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium text-slate-700 shadow-sm border border-slate-200">
+          ✨ {currentLook.spoken}
+        </span>
+      </div>
+
+      {motion}
     </div>
   );
 };
